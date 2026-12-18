@@ -1,4 +1,4 @@
-name: Build Flutter AAB
+name: Build Flutter AAB & APK
 
 on:
   workflow_dispatch:
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -20,7 +20,12 @@ jobs:
           channel: 'stable'
       - run: flutter create . --project-name azkar_app --platforms=android
       - run: flutter pub get
+      - run: flutter build apk --release
       - run: flutter build appbundle --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: azkar-test-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
       - uses: actions/upload-artifact@v4
         with:
           name: azkar-release-aab
